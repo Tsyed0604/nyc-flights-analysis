@@ -1,13 +1,13 @@
 ---
-title: "Our practice project"
-author: "YOUR NAME HERE"
-format:   
+title: "NYC Flights"
+author: "Syed Tamjeed Ur Rahman"
+format:
   html: # Below are some YAML configurations:
-    embed-resources: true   # The html will have all figures embedded. 
+    embed-resources: true   # The html will have all figures embedded.
     number-sections: true
 ---
 
-This Homework Project works with dataframes in the package `nycflights13` about flights, specifically a sample of domestic flights that departed from the three major New York City airports in 2013. 
+This Homework Project works with dataframes in the package `nycflights13` about flights, specifically a sample of domestic flights that departed from the three major New York City airports in 2013.
 
 # Data overview
 
@@ -15,10 +15,10 @@ This Homework Project works with dataframes in the package `nycflights13` about 
 
 ```{r}
 #| label: packages-data
-#| message: false  # We do not want to see the tidyverse loading flightgsmessage in our document
+#| message: false
 #| echo: false
 library(tidyverse)
-library(patchwork)            # Install this package before. It helps to combine different plots.
+library(patchwork)
 library(nycflights13)
 ```
 
@@ -29,88 +29,255 @@ library(nycflights13)
   - `r nrow(airports)` **airports**
   - `r nrow(planes)` **planes**
   - `r nrow(flights)` **flights**
+  - `r nrow(weather)` **weather observations**
 
+The core dataframe `flights` has the following variables:
 
-The core dataframe `flights` has the following variables: 
-
-`year`, `month`, `day`: **Date** of departure.  
-`dep_time`, `arr_time`: Actual **departure** and **arrival** times (format HHMM or HMM), local time zone.  
-`sched_dep_time`, `sched_arr_time`: **Scheduled departure** and **arrival** times (format HHMM or HMM), local time zone.  
-`dep_delay`, `arr_delay`: **Departure** and **arrival delays**, in minutes. 
-Negative times represent early departures/arrivals.  
-`carrier`: Two letter **carrier** abbreviation. See `airlines`-dataframe to get the full name.  
-
-*Remove this text and continue the variable description.*
+`year`, `month`, `day`: **Date** of departure.
+`dep_time`, `arr_time`: Actual **departure** and **arrival** times (format HHMM or HMM), local time zone.
+`sched_dep_time`, `sched_arr_time`: **Scheduled departure** and **arrival** times (format HHMM or HMM), local time zone.
+`dep_delay`, `arr_delay`: **Departure** and **arrival delays**, in minutes. Negative times represent early departures/arrivals.
+`carrier`: Two letter **carrier** abbreviation. See `airlines`-dataframe to get the full name.
+`flight`: **Flight** number.
+`tailnum`: **Plane tail** number. See `planes`-dataframe for aircraft details.
+`origin`, `dest`: **Origin** and **destination** airports (FAA airport code). See `airports`-dataframe for more information.
+`air_time`: Amount of time spent **in the air**, in minutes.
+`distance`: **Distance** between airports, in miles.
+`hour`, `minute`: Time of **scheduled departure** broken into hours and minutes.
+`time_hour`: Scheduled **date and hour** of the flight as a POSIXct date.
 
 # Basic data visualization
 
 ```{r}
 #| label: flightsorigin
-ggplot(data = flights, mapping = aes(x = origin)) + 
-  geom_bar()
+ggplot(data = flights, mapping = aes(x = origin)) +
+  geom_bar() +
+  labs(x = "Airport", y = "Number of Flights", title = "Departing Flights by NYC Airport")
 ```
-In the `flights` dataframe, the `EWR` variable has **120835** rows, the `JFK` has **111279** rows, and the LGA airport has **104662** rows, resulting in a total of **`r nrow(flights)`** flights
+
+There are three New York City airports in the dataset. Newark Liberty International (EWR) had the most departing flights with **120,835**, followed by John F. Kennedy International (JFK) with **111,279**, and LaGuardia (LGA) with the fewest at **104,662**, for a total of **`r nrow(flights)`** flights in 2013.
 
 ```{r}
 #| label: flightsdistance
-# remove this line and put your solution
+ggplot(data = flights, mapping = aes(x = distance)) +
+  geom_histogram(binwidth = 500) +
+  labs(x = "Distance (miles)", y = "Number of Flights", title = "Distribution of Flight Distances")
 ```
 
+Flight distances range from very short regional routes (under 100 miles) to long transcontinental routes exceeding 5,000 miles. The majority of flights fall in the 500–1,500 mile range, reflecting common domestic routes along the US East Coast and Midwest. A smaller cluster is visible around 2,500 miles, corresponding to cross-country flights to the West Coast.
 
 ```{r}
 #| label: distributions
-g1 <- ggplot(data = planes, mapping = aes(y = seats, x = 0)) + 
+g1 <- ggplot(data = planes, mapping = aes(y = seats, x = 0)) +
   geom_point()
-g2 <- ggplot(data = planes, mapping = aes(y = seats)) + 
+g2 <- ggplot(data = planes, mapping = aes(y = seats)) +
   geom_boxplot()
-g3 <- ggplot(data = flights, mapping = aes(y = distance)) +
-    geom_histogram(binwidth = 50)# Make your solution into this line
+g3 <- ggplot(data = planes, mapping = aes(y = seats)) +
+  geom_histogram(binwidth = 50)
 g1 + g2 + g3
 ```
-cool description
+
+The three visualizations show the distribution of seats across planes in the fleet. The **scatter plot (g1)** reveals individual data points but suffers from heavy overplotting near the center, making it difficult to assess density. The **boxplot (g2)** clearly shows the median, interquartile range, and outliers in a compact format, but loses information about the shape of the distribution. The **vertical histogram (g3)** provides the clearest picture, showing a bimodal distribution with clusters around 50–150 seats (smaller regional jets) and around 200 seats (larger narrow-body jets), plus a thin tail of wide-body aircraft with over 300 seats. The boxplot is best for quick summaries, while the histogram is best for understanding the full distributional shape.
 
 ```{r}
 #| label: engine-seats
-# remove this line and put your solution
+ggplot(data = planes, mapping = aes(x = engine, y = seats)) +
+  geom_boxplot() +
+  labs(x = "Engine Type", y = "Number of Seats", title = "Seats by Engine Type")
 ```
 
+Turbo-fan engines dominate the fleet and cover the widest range of seat counts, from small regional jets (~50 seats) to large wide-body aircraft (400+ seats), reflecting how versatile jet engines are across aircraft sizes. Turbo-jet and turbo-prop planes are associated with fewer seats, typical of older or smaller aircraft. Reciprocating engine planes have very few seats, consistent with small general aviation aircraft not typically used for commercial passenger service.
 
 ```{r}
 #| label: delays
-# remove this line and put your solution
+ggplot(data = sample_n(flights, 5000), mapping = aes(x = dep_delay, y = arr_delay, color = origin)) +
+  geom_point(alpha = 0.3) +
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed", color = "black") +
+  geom_hline(yintercept = 0, color = "gray50", linewidth = 0.5) +
+  geom_vline(xintercept = 0, color = "gray50", linewidth = 0.5) +
+  labs(x = "Departure Delay (minutes)", y = "Arrival Delay (minutes)",
+       color = "Origin Airport", title = "Departure vs Arrival Delay by Origin Airport")
 ```
 
+Yes, some planes depart and arrive earlier than planned — negative delay values represent this. The maximum early departure appears to be around 43 minutes, and early arrivals can be up to around 86 minutes ahead of schedule. There is a strong positive linear relationship between departure delay and arrival delay, as most points cluster near the diagonal dashed reference line. This shows that the **main driver of arrival delay is departure delay** — planes that leave late tend to arrive late by a similar amount. Points below the diagonal indicate the flight made up time in the air, while points above it indicate additional delays accumulated during the flight. All three origin airports (EWR, JFK, LGA) show similar delay patterns with no clear difference between them.
 
 ```{r}
 #| label: airportlocations
-# remove this line and put your solution
+ggplot(data = airports, mapping = aes(x = lon, y = lat, color = tzone)) +
+  geom_point(alpha = 0.7) +
+  labs(x = "Longitude", y = "Latitude", color = "Time Zone",
+       title = "US Airport Locations by Time Zone")
 ```
 
+The plot shows airports distributed across the United States, tracing the recognizable shape of the country, including Alaska in the upper left. We can see **6 distinct time zones**: America/New_York (Eastern), America/Chicago (Central), America/Denver (Mountain), America/Los_Angeles (Pacific), America/Anchorage (Alaska), and Pacific/Honolulu (Hawaii). There are also four airports on the far right of the plot that do not follow the US shape and will be examined in the Data Audit section.
 
 # Data Wrangling
 
 ```{r}
 #| label: flightsaveragespeed
-# remove this line and put your solution
+flights |>
+  mutate(speed = (distance * 1.60934) / (air_time / 60)) |>
+  select(air_time, distance, speed) |>
+  ggplot(mapping = aes(x = speed)) +
+  geom_histogram(binwidth = 50) +
+  labs(x = "Speed (km/h)", y = "Number of Flights", title = "Distribution of Flight Speeds in km/h")
 ```
 
+After converting from miles/minute to km/h (multiplying distance by 1.60934 to convert miles to km, and dividing air_time by 60 to convert minutes to hours), the speed values now range from approximately 200 to 900 km/h. This is realistic for commercial aircraft: cruising speeds typically range from 600 to 900 km/h for jet aircraft. The distribution is roughly bell-shaped and centred around 650–750 km/h.
 
 ```{r}
 #| label: filtering
-# remove this line and put your solution
+#| output: false
+# a) Arrival delay of two or more hours
+flights |> filter(arr_delay >= 120)
+
+# b) Flew to Houston (IAH or HOU)
+flights |> filter(dest %in% c("IAH", "HOU"))
+
+# c) Arrived more than two hours late but did not leave late
+flights |> filter(arr_delay > 120, dep_delay <= 0)
+
+# d) Started with a delay of at least an hour but made up over 30 minutes in flight
+flights |> filter(dep_delay >= 60, dep_delay - arr_delay > 30)
 ```
 
+`r flights |> filter(arr_delay >= 120) |> nrow()` flights had an arrival delay of two or more hours.
+
+`r flights |> filter(dest %in% c("IAH", "HOU")) |> nrow()` flights flew to Houston (IAH or HOU).
+
+`r flights |> filter(arr_delay > 120, dep_delay <= 0) |> nrow()` flights arrived more than two hours late but did not leave late.
+
+`r flights |> filter(dep_delay >= 60, dep_delay - arr_delay > 30) |> nrow()` flights started with a delay of at least an hour but made up over 30 minutes in flight.
 
 ```{r}
 #| label: summarizing
-# remove this line and put your solution
+#| message: false
+library(knitr)
+flights |>
+  summarize(mean_dep_delay = mean(dep_delay, na.rm = TRUE), .by = origin) |>
+  arrange(desc(mean_dep_delay)) |>
+  kable(col.names = c("Airport", "Mean Departure Delay (min)"), digits = 2)
 ```
+
+Among the three New York City airports, **Newark Liberty International (EWR)** has the highest average departure delay. This makes EWR flights the most delayed at departure on average among the three NYC airports in 2013.
 
 # Data Audit
 
 ```{r}
 #| label: strangeairportlocations
-# remove this line and put your solution
+airports |> filter(lon > 0)
 ```
 
+The airports with positive longitude values (east of the Prime Meridian) are located in US territories in the Pacific Ocean. These include airports in **Guam**, the **Northern Mariana Islands**, **American Samoa**, and **Wake Island**. Their coordinates appear on the far right of the plot because they are situated west of the International Date Line, meaning their geographic longitude is east (positive) rather than west (negative). Although these are US-affiliated airports included in the FAA database, they are geographically located in the western Pacific Ocean — far from the continental US — which is why they do not fit the outline of the United States visible in the airport locations plot.
 
+# More Data Visualization
+
+In the following we provide some more information about the flights of different airlines, about the age of planes departing from the three New York airports and the weekly precipitation on the three airports.
+
+```{r}
+#| label: airlines-count
+#| message: false
+flights |>
+  count(carrier) |>
+  left_join(airlines, by = join_by(carrier)) |>
+  mutate(name = fct_reorder(name, n)) |>
+  ggplot(mapping = aes(x = n, y = name)) +
+  geom_col() +
+  labs(x = "Number of Flights", y = NULL, title = "Number of Flights by Airline")
+```
+
+```{r}
+#| label: airlines-mean-delay
+#| message: false
+flights |>
+  summarize(mean_dep_delay = mean(dep_delay, na.rm = TRUE), .by = carrier) |>
+  left_join(airlines, by = join_by(carrier)) |>
+  mutate(name = fct_reorder(name, mean_dep_delay)) |>
+  ggplot(mapping = aes(x = mean_dep_delay, y = name)) +
+  geom_col() +
+  labs(x = "Mean Departure Delay (minutes)", y = NULL, title = "Mean Departure Delay by Airline")
+```
+
+```{r}
+#| label: airlines-both-delays
+#| message: false
+flights |>
+  summarize(
+    dep = mean(dep_delay, na.rm = TRUE),
+    arr = mean(arr_delay, na.rm = TRUE),
+    .by = carrier
+  ) |>
+  left_join(airlines, by = join_by(carrier)) |>
+  pivot_longer(cols = c(dep, arr), names_to = "delay_type", values_to = "mean_delay") |>
+  mutate(name = fct_reorder2(name, delay_type, mean_delay)) |>
+  ggplot(mapping = aes(x = mean_delay, y = name, fill = delay_type)) +
+  geom_col(position = "dodge") +
+  labs(x = "Mean Delay (minutes)", y = NULL, fill = "Delay Type",
+       title = "Mean Departure and Arrival Delay by Airline")
+```
+
+```{r}
+#| label: planes-manufacture-year
+#| message: false
+#| warning: false
+flights |>
+  left_join(planes |> rename(plane_year = year), by = join_by(tailnum)) |>
+  left_join(airports |> select(faa, name), by = join_by(origin == faa)) |>
+  count(plane_year, name) |>
+  ggplot(mapping = aes(x = plane_year, y = n)) +
+  geom_col() +
+  facet_wrap(~ name, ncol = 1) +
+  labs(x = "Year Manufactured", y = "Number of Flights",
+       title = "Departing Flights by Plane Manufacture Year and Airport")
+```
+
+```{r}
+#| label: weekly-precipitation
+#| message: false
+weather |>
+  mutate(
+    date = as.Date(paste(year, month, day, sep = "-")),
+    week = week(date)
+  ) |>
+  group_by(week, origin) |>
+  summarize(total_precip = sum(precip, na.rm = TRUE)) |>
+  ggplot(mapping = aes(x = week, y = total_precip, color = origin)) +
+  geom_line() +
+  labs(x = "Week of Year", y = "Total Precipitation (inches)",
+       color = "Airport", title = "Weekly Precipitation at NYC Airports in 2013")
+```
+
+# My Own Data Science Question
+
+**Which months of 2013 had the highest average arrival delays for flights departing from New York City?**
+
+Understanding seasonal delay patterns can help travellers plan smarter and airlines manage resources. Summer months are often associated with more delays due to thunderstorm activity along the East Coast, and December sees increased holiday travel.
+
+```{r}
+#| label: monthly-delays-plot
+flights |>
+  group_by(month) |>
+  summarize(mean_arr_delay = mean(arr_delay, na.rm = TRUE)) |>
+  mutate(month_name = factor(month.abb[month], levels = month.abb)) |>
+  ggplot(mapping = aes(x = month_name, y = mean_arr_delay)) +
+  geom_col(fill = "steelblue") +
+  labs(x = "Month", y = "Mean Arrival Delay (minutes)",
+       title = "Average Arrival Delay by Month (2013)")
+```
+
+```{r}
+#| label: monthly-delays-table
+#| message: false
+library(knitr)
+flights |>
+  group_by(month) |>
+  summarize(
+    mean_arr_delay = mean(arr_delay, na.rm = TRUE),
+    total_flights = n()
+  ) |>
+  mutate(month_name = month.abb[month]) |>
+  select(month_name, mean_arr_delay, total_flights) |>
+  kable(col.names = c("Month", "Mean Arrival Delay (min)", "Total Flights"), digits = 2)
+```
+
+**June and July** show the highest average arrival delays, exceeding 16 minutes on average, consistent with summer thunderstorm activity along the US East Coast. **September and October** have the lowest average delays, making them the best months to fly from New York. Delays rise again in **December**, likely due to winter weather and holiday travel congestion. The overall mean arrival delay across all flights in 2013 was **`r round(mean(flights$arr_delay, na.rm = TRUE), 2)` minutes**.
