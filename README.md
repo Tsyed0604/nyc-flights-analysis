@@ -1,34 +1,27 @@
-# Data Science Homework Project
+# NYC Flights 2013: Data Wrangling and Delay Analysis
 
+An R / Quarto analysis of all flights departing New York City in 2013 (the `nycflights13`
+dataset). The analysis is in [report.qmd](report.qmd), and the rendered report is
+[report.html](report.html).
 
-- [Information](#information)
-- [License and Academic Integrity
-  Notice](#license-and-academic-integrity-notice)
+**Based on** a Data Science Homework Project by Jan Lorenz for the course *Data Science
+Concepts and Tools* at Constructor University. The task is described in
+[INSTRUCTIONS](INSTRUCTIONS.md).
 
-This repository is a Data Science Homework Project made by Jan Lorenz.
-It is used for teaching Data Science Concepts and Tools courses. These
-are the **[INSTRUCTIONS](INSTRUCTIONS.md)**.
+## Original Work Declaration
 
-## Information
+I, Syed Tamjeed Ur Rahman, worked through this project using the
+[INSTRUCTIONS](INSTRUCTIONS.md) in my own way. My work includes:
 
-🧑‍🎓 **For students in a Data Science Concept and Tools course**
+- Visualising flights, distances, aircraft and delays
+- Data wrangling with dplyr: filtering, summarising and a data audit of airport locations
+- Comparing airlines, aircraft age and the effect of weather
+- **My own question:** which months had the worst arrival delays? June and July were
+  worst (over 16 minutes on average), September and October were best
 
-**Check the course website** for
+I later expanded this topic into a full data story: [flight-delays-datastory](https://github.com/Tsyed0604/flight-delays-datastory).
 
-- guides what is advisable to do at what stage
-- the requirements about Homework Projects to pass the course and
-  receive a bonus
-
-No, need to study the license below in detail now, **go ahead to the
-[INSTRUCTIONS](INSTRUCTIONS.md)!**  
-Consult the license below if you want to use this project as a public
-repository in your data science portfolio to show to the outside world.
-
-🧑 **For anyone else**
-
-You can use this project for learning by making one for yourself from
-this template. You can also make your repository public as long as the
-**license below is respected**.
+**Tools:** R, tidyverse, ggplot2, Quarto
 
 ## License and Academic Integrity Notice
 
