@@ -19,7 +19,7 @@ I, Syed Tamjeed Ur Rahman, worked through this project using the
 - **My own question:** which months had the worst arrival delays? June and July were
   worst (over 16 minutes on average), September and October were best
 
-I later expanded this topic into a full data story: [flight-delays-datastory](https://github.com/Tsyed0604/flight-delays-datastory).
+I later expanded this topic into a full data story: [flight-delays-datastory](https://github.com/S-Tamjeed/flight-delays-datastory).
 
 **Tools:** R, tidyverse, ggplot2, Quarto
 
